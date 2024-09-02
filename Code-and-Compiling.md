@@ -6,4 +6,4 @@ The code uses Dear ImGui for handling graphics API calls and setting up a graphi
 
 ## Dependencies
 * [Dear ImGui](https://github.com/ocornut/imgui)
-* [hidapi](https://github.com/libusb/hidapi
+* [hidapi](https://github.com/libusb/hidapi)
