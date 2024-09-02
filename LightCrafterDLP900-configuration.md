@@ -30,7 +30,7 @@ At (3), the DisplayPort should be selected and *Set*. When doing so, the second 
 ![image](https://github.com/user-attachments/assets/ed53f277-a76d-4ad3-b79b-96abd113fe57)
 
 
-Operating the PLM in Video Pattern Mode lets us choose the bit unpacking order. We send bit-packed frames to the screen, each frame containing up to 24 holograms, that the PLM reads from. In this tab we can set how the PLM will unpack it. This ordering is still mysterious to me, but if you set up in this order 
-............
+Operating the PLM in Video Pattern Mode lets us choose the bit unpacking order. We send bit-packed frames to the screen, each frame containing up to 24 holograms, that the PLM reads from. In this tab we can set how the PLM will unpack it. 
+
 
 Using the Input Port Swap : ABC -> ABC, the unpacking order will be RGB little-endian, and this is the order in which we bitpack the holograms using the ```CreateHologram``` function. I believe that by default the PLM will be GRB big-endian, with the default Input Port Swap.
