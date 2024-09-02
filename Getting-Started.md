@@ -4,7 +4,7 @@ This wiki page offers a tutorial on how to use the code with the MATLAB wrapper.
 
 ### Other resources
 * [Configuration of the LightCrafter DLP900 GUI](https://github.com/Windier/structuredlightlab/wiki/LabVIEW-control-of-the-PLM)
-* [Description of how we did our experiments and synchronized the PLM with the camera](https://github.com/structuredlightlab/plmctrl/wiki/Doing-an-experiment)
+* [Description of how we did our experiments and synchronized the PLM with the camera](https://github.com/structuredlightlab/plmctrl/wiki/Experiment)
 * [Documentation of each function in the library](https://github.com/structuredlightlab/plmctrl/wiki/Docs)
 * [Description of our LabVIEW implementation](https://github.com/structuredlightlab/plmctrl/wiki/LabVIEW-control-of-the-PLM)
 
