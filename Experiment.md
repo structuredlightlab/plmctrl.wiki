@@ -1,0 +1,11 @@
+The PLM can be configured to send a pulse through the Trigger 2 (T2) output line at every hologram transition. We use this line to trigger our camera. Since we're using an older firmware that sets the PLM mirror heights to zero for 90 µs between holograms, we also set a trigger delay on the camera of 100 µs.
+
+While correct frame pacing is important, it's not sufficient for conducting a complete experiment. It's also crucial to know when the first hologram is actually being displayed on the PLM screen so we can save the camera images in the correct order.
+
+For this purpose, we use the camera output (which is triggered by the PLM) to determine when the hologram sequence starts. We use a single frame (which contains 24 holograms) to display a set of holograms that clearly indicates the start of the sequence while monitoring the camera. The hologram we use is a simple carrier tilt that sends light to the camera, saturating the image.
+
+The command `StartSequence` will set the PLM's `frame_index` to `0` and initiate a display sequence that loops over each frame in the sequence order. Since we can't be sure when the first hologram of the first frame is actually being displayed (even though they are correctly frame-paced), we start the sequence with a synchronization frame.
+
+Our camera model is a Basler acA640-300gm. We use Pylon's SDK to set up a callback function that runs every time the camera is triggered. In this callback, we set up a routine to monitor the camera image for the synchronization frame and begin saving the images only when the synchronization routine is triggered.
+
+In future versions of `plmctrl`, we intend to offer a software-only solution that informs the user when the first frame is being displayed, without relying on the camera for this kind of synchronization. Frame pacing is a tricky task; it's very difficult to ensure that a particular line of code commanding the GPU to perform an action (such as displaying to the screen) is actually executed at the intended time. Modern GPUs execute code within a queue system, and our commands only feed into this queue, which is consumed by the GPU at its own pace. Full control of that queue is offered by lower-level graphics APIs such as Vulkan or DirectX. Our main branch already uses DirectX 11, but this software-only solution is not yet implemented.
