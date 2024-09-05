@@ -35,9 +35,9 @@ int monitor
 ---
 ## InsertPLMFrame
 ```C++
-void InsertPLMFrame(unsigned char* frame, unsigned long long num_frames, unsigned long long offset)
+void InsertPLMFrame(unsigned char* frame, unsigned long long num_frames, unsigned long long offset, int format)
 ```
-Inserts ```num_frames``` bitpacked frames into plmctrl's display sequence, starting at position ```offset``` (zero-based indexing). ```frame``` is expected to be laid out in memory continously in row-major fashion.
+Inserts ```num_frames``` bitpacked frames into plmctrl's display sequence, starting at position ```offset``` (zero-based indexing). ```frame``` is expected to be laid out in memory continously in row-major fashion. `format` is an integer to specify in which colour format `frame` is (R8G8B8A8 or R8G8B8).
 ```C++ 
 unsigned char* frame
 // is a pointer to the frame data to be inserted.
@@ -45,6 +45,8 @@ unsigned long long num_frames
 // is the number of frames to insert.
 unsigned long long offset
 // is the offset where the frame should be inserted in `plmctrl`.
+int format
+// format specifier. format = 0: RGB, format = 1: RGBA. 8 bits per colour channel
 ``` 
 ---
 ## BitpackHolograms
