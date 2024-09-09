@@ -11,16 +11,19 @@ plm.SetLookupTable(phase_levels);
 
 numPatterns = 16;
 phase = zeros(N, M, numPatterns);
-hologram = zeros(3*2*N, 2*M, 'uint8');
+hologram = zeros(4*2*N, 2*M, 'uint8');
 for i = 1:numPatterns
     phase(1:N/2,:, i) = phase_levels(i);
 end
 
-hologram = plm.CreateHologram(phase);
+frame = plm.BitpackHolograms(phase);
 
-plm.InsertPLMHologram(hologram, 1, 0);
+num_frames = 1;
+offset = 0;
+format = 1; % RGBA
+plm.InsertFrames(frame, offset, format);
 
-plm.SetPLMHologram(0);
+plm.SetFrame(0);
 
 % When ready, you can command the PLM to read from the screen only once (24 holograms, 1 bitpacked frame)
 % >>>> Keep in mind that the PLM has to be in Play Once mode.
