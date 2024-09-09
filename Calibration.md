@@ -2,7 +2,7 @@ To ensure maximum performance of the PLM, it's necessary to calibrate its lookup
 
 The PLM offers a Mirror Bias line that is wavelength-dependent and is used to affect the vertical stroke range of the pistoning mirrors. The appropriate Mirror Bias voltage is likely written on the PLM head packaging, but we found that it was best to calibrate it before using the PLM in optical experiments.
 
-For an explanation of the experimental setup for calibration, please refer to the paper [here](https://arxiv.org/abs/2409.01289). Here, I'll explain the code used to create the calibration holograms.
+For an explanation of the experimental setup for calibration, please refer to the paper [here](https://arxiv.org/abs/2409.01289). In this wiki entry, I'll explain the code used to create the calibration holograms.
 
 ```MATLAB
 % By default, it is set to TI's LUT
