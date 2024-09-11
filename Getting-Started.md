@@ -22,7 +22,7 @@ Each pixel of the 1358 x 800 4-bit phase values is spatially encoded into a 2x2 
 
 ## Initiating the PLM Controller
 ```MATLAB
-MAX_HOLOGRAMS = 4;
+MAX_FRAMES = 4;
 
 % Set monitor size
 N = 1358; % PLM width
