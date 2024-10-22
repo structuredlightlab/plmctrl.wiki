@@ -4,7 +4,7 @@ The PLM can be configured to emit a pulse through the Trigger 2 (T2) output line
 
 While precise frame pacing is crucial, it's not sufficient for conducting a comprehensive experiment. It's equally important to identify when the first hologram appears on the PLM screen, ensuring that camera images are saved in the correct sequence.
 
-To achieve this, we utilize the camera output (triggered by the PLM) to determine the start of the hologram sequence. We display a set of holograms within a single frame (comprising 24 holograms) that clearly indicates the sequence's beginning while monitoring the camera. This initial hologram employs a simple carrier tilt to direct light towards the camera, saturating the image.
+To achieve this, we utilize the camera output (triggered by the PLM) to determine the start of the hologram sequence. We display a set of holograms within a single frame (comprising 24 holograms) that clearly indicates the sequence's beginning while monitoring the camera. This initial hologram employs a simple carrier tilt to direct light towards the camera, saturating the image, or, in another experiment, a lens phase focusing and defocusing light at the camera.
 
 The `StartSequence` command resets the PLM's `frame_index` to `0` and initiates a display sequence that cycles through each frame in the predetermined order. Since the exact timing of the first hologram's display in the first frame cannot be guaranteed (despite correct frame pacing), we begin with a synchronization frame.
 
