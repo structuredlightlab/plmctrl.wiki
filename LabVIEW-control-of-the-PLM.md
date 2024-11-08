@@ -15,7 +15,7 @@ contain some extra code which mostly either generates phase patterns or reshapes
 
 ### How to use plm_example.vi
 
-* **Before running the code**: select an appropriate screen resolution ("W", "H") and the desired maximum number of frames ("N frames") that will be contained in the PLM frame sequence. If you wish to use a custom look-up table and phase map, you can change the defaults in the plm_setLUT.vi (also see [here](https://github.com/structuredlightlab/plmctrl/wiki/Calibration)). These controls cannot be changed while the VI is running.
+* **Before running the code**: select appropriate resolution ("W", "H") and the desired maximum number of frames ("N frames") that will be contained in the PLM frame sequence. If you wish to use a custom look-up table and phase map, you can change the defaults in the plm_setLUT.vi (also see [here](https://github.com/structuredlightlab/plmctrl/wiki/Calibration)). These controls cannot be changed while the VI is running.
 
 * **To display a single phase pattern** on the PLM, make a selection from the list of available options in "Select phase". You can also add an optional tilt phase to send light away from the zero-order. Set the direction of the tilt in "along rows" and "along columns", and then click the "Add tilt" button. Once the phase pattern is set up (you can view it in the "Phase pattern" intensity graph), select which PLM frame you want to send it to (in "Frame idx") and click "Send phase to frame". To ensure the the PLM displays this phase pattern, make sure that "Active frame" is the same as "Frame idx".
 
