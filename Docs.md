@@ -21,7 +21,7 @@ Safetly stops the UI display.
 
 ## SetPLMWindowPos
 ```C++
-void SetPLMWindowPos(int width, int height, int monitor)
+void SetPLMWindowPos(int width, int height, int monitor, int x0, int y0)
 ```
 Specifies the PLM window's size and the monitor in which to display. ```monitor = 0``` is your main monitor, as specified by the OS. ```monitor = 1``` is your second monitor.
 ```C++ 
@@ -31,6 +31,10 @@ int height
 // PLM window height. For 0.67" PLM, width = 800
 int monitor
 // PLM monitor id. 0 = main monitor, 1 = secondary monitor
+int x0 is the x axis coordinate relative to your main monitor's top left corner
+int y0 is the y axis coordinate relative to your main monitor's top left corner
+(x0,y0) is the top-left corner coordinate of your PLM virtual display. For example, if you have a main 1080p display and the PLM monitor is sitting on the right, (x0,y0) = (1920, 0)
+
 ``` 
 ---
 ## InsertPLMFrame
