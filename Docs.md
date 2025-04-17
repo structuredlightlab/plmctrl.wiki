@@ -31,9 +31,13 @@ int height
 // PLM window height. For 0.67" PLM, width = 800
 int monitor
 // PLM monitor id. 0 = main monitor, 1 = secondary monitor
-int x0 is the x axis coordinate relative to your main monitor's top left corner
-int y0 is the y axis coordinate relative to your main monitor's top left corner
-(x0,y0) is the top-left corner coordinate of your PLM virtual display. For example, if you have a main 1080p display and the PLM monitor is sitting on the right, (x0,y0) = (1920, 0)
+int x0
+// x axis coordinate relative to your main monitor's top left corner
+int y0
+// y axis coordinate relative to your main monitor's top left corner
+// (x0,y0) is the top-left corner coordinate of your PLM virtual display. 
+// For example, if you have a main 1080p display and the PLM monitor is sitting on the right, 
+// (x0,y0) = (1920, 0)
 
 ``` 
 ---
