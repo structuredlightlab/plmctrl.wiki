@@ -75,6 +75,24 @@ int num_holograms
 // is the number of phase profiles (up to 24).
 ``` 
 ---
+## BitpackHologramsGPU
+```C++
+bool BitpackHologramsGPU(double* phase, unsigned char* frame, unsigned long long N, unsigned long long M, int num_holograms);
+```
+Bitpacks up to 24 ```N``` by ```M``` phase profiles into a single RGB ```frame``` using DirectX 11 Compute Shaders.
+```C++ 
+double* phase
+// is a pointer to the phase data.
+unsigned char* frame
+// is a pointer to the memory space where the frame will be stored.
+unsigned long long N
+// is the number of rows in the phase profile (PLM width).
+unsigned long long M
+// is the number of columns in the phase profile (PLM height).
+int num_holograms
+// is the number of phase profiles (up to 24).
+``` 
+---
 ## StartSequence
 ```C++
 bool StartSequence(int number_of_frames)
