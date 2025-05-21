@@ -2,9 +2,10 @@ This wiki entry describes how to set up the PLM using `plmctrl` only.
 
 Before using the PLM, one has to open TI's LightCrafter GUI to set up a few things as described [here](https://github.com/structuredlightlab/plmctrl/wiki/LightCrafterDLP900%20configuration). We can do the same using functions using `plmctrl`'s API.
 
-Example using the [Python wrapper](https://github.com/structuredlightlab/plmctrl/blob/full-control-dev/wrappers/python_example.ipynb):
+### Example using the [Python wrapper](https://github.com/structuredlightlab/plmctrl/blob/full-control-dev/wrappers/python_example.ipynb):
 
-We have to run those commands in this order:
+**We have to run those commands in the following order:**
+
 First, we open USB communication with the PLM. If LightCrafter is open, this command will fail.
 ```Python
 plm.open();
