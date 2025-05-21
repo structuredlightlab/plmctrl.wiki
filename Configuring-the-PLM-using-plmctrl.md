@@ -4,6 +4,7 @@ Before using the PLM, one has to open TI's LightCrafter GUI to set up a few thin
 
 Example using the [Python wrapper](https://github.com/structuredlightlab/plmctrl/blob/full-control-dev/wrappers/python_example.ipynb):
 
+We have to run those commands in this order:
 First, we open USB communication with the PLM. If LightCrafter is open, this command will fail.
 ```Python
 plm.open();
