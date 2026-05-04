@@ -1,177 +1,301 @@
-This documentation is for the ```plmctrl``` C++ shared library. Function prototypes are defined [here](https://github.com/Windier/plmctrl/blob/main/plmctrl.h), and implementations [here](https://github.com/Windier/plmctrl/blob/main/plmctrl.cpp). The wrappers in other languages only call those functions with some simple error handling.
+# plmctrl API
 
-## StartUI
-```C++
+Documentation for the **plmctrl** C++ shared library. Function prototypes are defined in [`plmctrl.h`](https://github.com/Windier/plmctrl/blob/main/plmctrl.h); implementations live in [`plmctrl.cpp`](https://github.com/Windier/plmctrl/blob/main/plmctrl.cpp). Wrappers in other languages call these functions with light error handling.
+
+The library supports two PLM types, auto-detected from the window dimensions you pass to `SetPLMWindowPos`:
+
+| Mode | Resolution (`N × M`) | Superpixel (rows, cols) | Levels | Bitpacked frame |
+|------|----------------------|-----------|--------|-----------------|
+| VIS  | 1358 × 800           | 2 × 2     | 16     | `2N × 2M`       |
+| NIR alpha sample  | 904 × 800            | 3 × 2     | 32     | `(3N+4) × 2M`   |
+
+Each bitpacked frame stores **24 holograms** by spreading their bits across the R, G and B channels (8 bits each). The alpha channel is set to 255.
+
+---
+
+## Display / UI control
+
+### StartUI
+```cpp
 void StartUI(unsigned int number_of_frames)
 ```
-Starts the UI display. Displays a texture on the second monitor
-```C++ 
+Starts the display thread and opens the PLM debug window. Allocates internal storage for `number_of_frames` bitpacked frames (each frame holds 24 holograms).
+
+```cpp
 unsigned int number_of_frames
-// is maximum number of frames to be stored in plmctrl's memory space, each frame contains 24 holograms
-``` 
----
-
-## StopUI
-```C++
-void StopUI()
+// Maximum number of bitpacked frames stored in plmctrl's memory.
 ```
-Safetly stops the UI display.
 
 ---
 
-## SetPLMWindowPos
-```C++
-void SetPLMWindowPos(int width, int height, int monitor, int x0, int y0)
+### SetPLMWindowPos
+```cpp
+void SetPLMWindowPos(int width, int height, int x0 = 0, int y0 = 0)
 ```
-Specifies the PLM window's size and the monitor in which to display. ```monitor = 0``` is your main monitor, as specified by the OS. ```monitor = 1``` is your second monitor.
-```C++ 
-int width
-// PLM window width. For 0.67" PLM, width = 1358
-int height
-// PLM window height. For 0.67" PLM, width = 800
-int monitor
-// PLM monitor id. 0 = main monitor, 1 = secondary monitor
-int x0
-// x axis coordinate relative to your main monitor's top left corner
-int y0
-// y axis coordinate relative to your main monitor's top left corner
-// (x0,y0) is the top-left corner coordinate of your PLM virtual display. 
-// For example, if you have a main 1080p display and the PLM monitor is sitting on the right, 
-// (x0,y0) = (1920, 0)
+Sets the PLM window's physical pixel size and the screen-space top-left corner where it should be placed. The mode (VIS / NIR) is auto-detected from `(width, height)`:
 
-``` 
----
-## InsertPLMFrame
-```C++
-void InsertPLMFrame(unsigned char* frame, unsigned long long num_frames, unsigned long long offset, int format)
+* `1358 × 800` → VIS
+* `904 × 800` → NIR
+
+```cpp
+int width    // Window width in pixels.
+int height   // Window height in pixels.
+int x0       // X coordinate of the window's top-left corner, in virtual desktop space.
+int y0       // Y coordinate of the window's top-left corner, in virtual desktop space.
+// Example: a 1080p main monitor with the PLM panel sitting to its right → (x0, y0) = (1920, 0).
 ```
-Inserts ```num_frames``` bitpacked frames into plmctrl's display sequence, starting at position ```offset``` (zero-based indexing). ```frame``` is expected to be laid out in memory continously in row-major fashion. `format` is an integer to specify in which colour format `frame` is (R8G8B8A8 or R8G8B8).
-```C++ 
-unsigned char* frame
-// is a pointer to the frame data to be inserted.
-unsigned long long num_frames
-// is the number of frames to insert.
-unsigned long long offset
-// is the offset where the frame should be inserted in `plmctrl`.
-int format
-// format specifier. format = 0: RGB, format = 1: RGBA. 8 bits per colour channel
-``` 
+
 ---
-## BitpackHolograms
-```C++
-bool BitpackHolograms(double* phase, unsigned char* frame, unsigned long long N, unsigned long long M, int num_holograms);
+
+### SetWindowed
+```cpp
+void SetWindowed(bool windowed_mode)
 ```
-Bitpacks up to 24 ```N``` by ```M``` phase profiles into a single RGB ```frame```.
-```C++ 
-double* phase
-// is a pointer to the phase data.
-unsigned char* frame
-// is a pointer to the memory space where the frame will be stored.
-unsigned long long N
-// is the number of rows in the phase profile (PLM width).
-unsigned long long M
-// is the number of columns in the phase profile (PLM height).
-int num_holograms
-// is the number of phase profiles (up to 24).
-``` 
----
-## BitpackHologramsGPU
-```C++
-bool BitpackHologramsGPU(double* phase, unsigned char* frame, unsigned long long N, unsigned long long M, int num_holograms);
+Switches between fullscreen-borderless on the target monitor and a regular movable window. Useful when debugging in another secondary monitor (not the PLM).
+
+```cpp
+bool windowed_mode  // true = windowed, false = borderless fullscreen.
 ```
-Bitpacks up to 24 ```N``` by ```M``` phase profiles into a single RGB ```frame``` using DirectX 11 Compute Shaders.
-```C++ 
-double* phase
-// is a pointer to the phase data.
-unsigned char* frame
-// is a pointer to the memory space where the frame will be stored.
-unsigned long long N
-// is the number of rows in the phase profile (PLM width).
-unsigned long long M
-// is the number of columns in the phase profile (PLM height).
-int num_holograms
-// is the number of phase profiles (up to 24).
-``` 
+
 ---
-## StartSequence
-```C++
+
+## Sequence control
+
+### StartSequence
+```cpp
 bool StartSequence(int number_of_frames)
 ```
-Initiates a new sequence with the specified number of frames.
-```C++ 
-int number_of_frames
-// The total number of frames in the sequence to be started
-``` 
----
-## StartSequence
-```C++
-bool StartSequence(int number_of_frames)
-```
-Initiates a new sequence with the specified number of frames. Returns ```true``` if the sequence is successfully started, ```false``` otherwise.
-```C++ 
-int number_of_frames
-// The total number of frames in the sequence to be started
-``` 
----
-## SetPhaseMap
-```C++
-bool SetPhaseMap(int* new_phase_map)
-```
-Sets a new phase-level (16 levels) -> 2 by 2 binary encoding map. Affects how the hologram is encoded. This can be used to properly calibrate the PLM's lookup-table. Returns ```true``` if the phase map is successfully set, ```false``` otherwise.
-```C++ 
-int* new_phase_map
-// Pointer to the new phase map data
-``` 
----
-## SetPLMWindowPos
-```C++
-void SetPLMWindowPos(int width, int height, int monitor)
-```
-Specifies the PLM window's size and the monitor on which to display it.
+Starts displaying the configured sequence from the beginning. `number_of_frames` must not exceed the value passed to `StartUI`. Returns `true` on success.
 
-```C++ 
-int width
-// PLM window width in pixels
-int height
-// PLM window height in pixels
-int monitor
-// Monitor ID. Typically, 0 = main monitor, 1 = secondary monitor, etc. (parameter not working now)
-``` 
----
-## SetLookupTable
-```C++
-void SetLookupTable(double* phase)
+```cpp
+int number_of_frames  // Number of frames in the sequence to play.
 ```
-Sets a new lookup table for the PLM -- 16 normalized phase values (0 to 1) relating mirror state to phase offset.
 
-```C++ 
-double* phase
-// Pointer to the new lookup table data
-``` 
 ---
-## SetFrameSequence
-```C++
+
+### SetFrameSequence
+```cpp
 bool SetFrameSequence(unsigned long long* sequence, unsigned long long length)
 ```
-Sets a new frame sequence for the PLM. Returns ```true``` if the frame sequence is successfully set, ```false``` otherwise.
+Defines the playback order. `sequence[i]` is the index of the bitpacked frame to display in slot `i`. Returns `false` if `length > number_of_frames` (from `StartUI`).
 
-```C++ 
-unsigned long long* sequence
-// Pointer to the new frame sequence data
-unsigned long long length
-// The length of the frame sequence
-``` 
----
-## SetPLMFrame
-```C++
-bool SetPLMFrame(unsigned long long offset)
+```cpp
+unsigned long long* sequence  // Array of frame indices.
+unsigned long long  length    // Number of entries in `sequence`.
 ```
-Sets the current PLM frame to the specified offset in the sequence. Returns ```true``` if the frame sequence is successfully set, ```false``` otherwise.
 
-```C++ 
-unsigned long long offset
-// The offset of the frame to be set as the current frame
-``` 
+---
 
+### SetPLMFrame
+```cpp
+bool SetPLMFrame(unsigned long long offset = 0)
+```
+Selects which bitpacked frame is currently shown on the PLM. Returns `false` if `offset` is past the end of storage.
 
+```cpp
+unsigned long long offset  // Frame index in plmctrl storage.
+```
+
+---
+
+### InsertPLMFrame
+```cpp
+bool InsertPLMFrame(unsigned char* frame,
+                    unsigned long long num_frames = 1,
+                    unsigned long long offset     = 0,
+                    int type                       = 0)
+```
+Copies `num_frames` bitpacked frames into plmctrl's storage starting at slot `offset`. The expected per-pixel layout depends on `type`:
+
+```cpp
+unsigned char*     frame       // Pointer to source frame data, row-major.
+unsigned long long num_frames  // Number of frames to insert.
+unsigned long long offset      // Destination slot index in plmctrl storage.
+int                type        // 0 = RGB (3 bytes/pixel), 1 = RGBA (4 bytes/pixel).
+```
+
+Each frame is `width × height` pixels, where `width / height` are the bitpacked-frame dimensions for the current PLM mode (see table at top).
+
+---
+
+## Bitpacking
+
+The bitpack functions take a stack of phase profiles in `[0, 1)` (representing `[0, 2π)`) and pack them into a single RGBA frame. CPU and GPU variants exist for both VIS and NIR. The GPU variants run a DirectX 11 compute shader (`BitpackHologramsCS.hlsl` for VIS, `BitpackHologramsNIR_CS.hlsl` for NIR) and are typically much faster.
+
+### BitpackHolograms (VIS, CPU)
+```cpp
+bool BitpackHolograms(float* phase, unsigned char* frame,
+                      unsigned long long N, unsigned long long M,
+                      int num_holograms)
+```
+
+```cpp
+float*             phase          // N × M × num_holograms floats, row-major, normalised [0, 1).
+unsigned char*     frame          // Output buffer, sized 4 × (2N) × (2M) bytes (RGBA).
+unsigned long long N              // Phase profile width.
+unsigned long long M              // Phase profile height.
+int                num_holograms  // 1..24.
+```
+
+---
+
+### BitpackHologramsNIR (NIR, CPU)
+```cpp
+bool BitpackHologramsNIR(float* phase, unsigned char* frame,
+                         unsigned long long N, unsigned long long M,
+                         int num_holograms)
+```
+Same as `BitpackHolograms` but produces the NIR `(3N+4) × 2M` output and uses the NIR per-column-parity LUT for quantization.
+
+```cpp
+float*             phase          // N × M × num_holograms floats.
+unsigned char*     frame          // Output buffer, sized 4 × (3N+4) × (2M) bytes.
+unsigned long long N              // Phase profile width.
+unsigned long long M              // Phase profile height.
+int                num_holograms  // 1..24.
+```
+
+---
+
+### BitpackHologramsGPU (VIS, GPU)
+```cpp
+bool BitpackHologramsGPU(float* phase, unsigned char* frame,
+                         unsigned long long N, unsigned long long M,
+                         int num_holograms,
+                         bool same_phase)
+```
+Compute-shader version of `BitpackHolograms`.
+
+```cpp
+float*             phase          // Phase profile data (see same_phase below).
+unsigned char*     frame          // Output buffer, 4 × (2N) × (2M) bytes.
+unsigned long long N              // Phase profile width.
+unsigned long long M              // Phase profile height.
+int                num_holograms  // 1..24.
+bool               same_phase     // false: phase contains N × M × num_holograms floats (one per hologram).
+                                  // true:  phase contains a single N × M frame, used for all holograms.
+                                  //        Lets you skip the 24× allocation for uniform test patterns.
+```
+
+---
+
+### BitpackHologramsNIRGPU (NIR, GPU)
+```cpp
+bool BitpackHologramsNIRGPU(float* phase, unsigned char* frame,
+                            unsigned long long N, unsigned long long M,
+                            int num_holograms,
+                            bool same_phase)
+```
+Compute-shader version of `BitpackHologramsNIR`. Output is `4 × (3N+4) × (2M)` bytes. `same_phase` works as for the VIS variant.
+
+---
+
+### BitpackAndInsertGPU / BitpackAndInsertNIRGPU
+```cpp
+bool BitpackAndInsertGPU(float* phase,
+                         unsigned long long N, unsigned long long M,
+                         int num_holograms,
+                         unsigned long long offset,
+                         bool same_phase)
+
+bool BitpackAndInsertNIRGPU(float* phase,
+                            unsigned long long N, unsigned long long M,
+                            int num_holograms,
+                            unsigned long long offset,
+                            bool same_phase)
+```
+Convenience wrappers — equivalent to calling `BitpackHologramsGPU` / `BitpackHologramsNIRGPU` followed by `InsertPLMFrame` and `SetPLMFrame`. The bitpacked output is written into plmctrl's internal buffer at `offset`, and that frame is then displayed.
+
+```cpp
+unsigned long long offset      // Destination slot in plmctrl frame storage.
+// All other parameters as for the corresponding BitpackHolograms*GPU.
+```
+
+---
+
+## Phase-map calibration
+
+The phase map controls how each quantized level drives the four (VIS) or six (NIR) sub-pixel electrodes of a superpixel. This is not really necessary with the default settings from the library. This was added before we knew the proper mapping, so we measured it and used the following functions to set it.
+
+### SetPhaseMap (VIS)
+```cpp
+bool SetPhaseMap(int* new_phase_map)
+```
+Sets the VIS phase map: **16 levels × 4 cells = 64 ints** (`{0, 1}`). Cell order per level follows the TI DLP6750 layout — `[E3, E2, E1, E0]`. Switches the library to VIS mode.
+
+```cpp
+int* new_phase_map  // 64 ints, row-major (level then cell).
+```
+
+---
+
+### SetPhaseMapNIR (NIR)
+```cpp
+bool SetPhaseMapNIR(int* new_phase_map)
+```
+Sets the NIR phase map: **32 levels × 6 cells = 192 ints** (`{0, 1}`). Switches the library to NIR mode.
+
+```cpp
+int* new_phase_map  // 192 ints, row-major (level then cell).
+```
+
+---
+
+## Direct PLM comms (LightCrafter)
+
+These functions talk to the PLM's over USB. They are just a convenience to avoid using LightCrafter for configuring the PLM.
+
+> **Note:** these are only available in builds with `INCLUDE_LIGHTCRAFTER_WRAPPERS` defined.
+
+### Open / Close
+```cpp
+int Open()
+int Close()
+```
+Open or close the USB connection to the PLM. Most other comms calls require the device to be open.
+
+### Play / Stop
+```cpp
+int Play()
+int Stop()
+```
+Start / stop the PLM's pattern sequence on the device side (independent of the host display thread).
+
+### SetSource
+```cpp
+int SetSource(unsigned int source, unsigned int portWidth)
+```
+Selects the input source (e.g. parallel RGB, FPD-Link) and the input port bus width.
+
+### SetPortSwap
+```cpp
+int SetPortSwap(unsigned int port, unsigned int swap)
+```
+Configures port-swap settings on the input bus.
+
+### SetPortConfig / SetConnectionType
+```cpp
+int SetPortConfig(int connection_type)
+int SetConnectionType(int connection_type)
+```
+Configure the data port / connection type.
+
+### SetVideoPatternMode / GetVideoPatternMode
+```cpp
+int SetVideoPatternMode()
+int GetVideoPatternMode()
+```
+Switches the PLM into Video Pattern mode (required for 24×-bitpacked playback) and reads the current mode back.
+
+### GetConnectionType
+```cpp
+int GetConnectionType()
+```
+Returns the currently configured input connection type.
+
+### UpdateLUT
+```cpp
+int UpdateLUT(int play_mode, int connection_type)
+```
+Pushes the LUT/sequence configuration to the controller for the given play mode and connection type.
 
