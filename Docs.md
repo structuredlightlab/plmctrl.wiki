@@ -4,7 +4,7 @@ Documentation for the **plmctrl** C++ shared library. Function prototypes are de
 
 The library supports two PLM types, auto-detected from the window dimensions you pass to `SetPLMWindowPos`:
 
-| Mode | Resolution (`N × M`) | Superpixel (rows, cols) | Levels | Bitpacked frame |
+| Mode | Resolution (`N × M`) | Electrode layout (cols, rows) | Physical phase levels | Bitpacked frame |
 |------|----------------------|-----------|--------|-----------------|
 | VIS  | 1358 × 800           | 2 × 2     | 16     | `2N × 2M`       |
 | NIR alpha sample  | 904 × 800            | 3 × 2     | 32     | `(3N+4) × 2M`   |
