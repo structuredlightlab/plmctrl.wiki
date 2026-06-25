@@ -1,4 +1,4 @@
-# plmctrl API
+# plmctrl C API for nir-dev branch!!
 
 Documentation for the **plmctrl** C++ shared library. Function prototypes are defined in [`plmctrl.h`](https://github.com/Windier/plmctrl/blob/main/plmctrl.h); implementations live in [`plmctrl.cpp`](https://github.com/Windier/plmctrl/blob/main/plmctrl.cpp). Wrappers in other languages call these functions with light error handling.
 
@@ -19,11 +19,11 @@ Each bitpacked frame stores **24 holograms** by spreading their bits across the 
 ```cpp
 void StartUI(unsigned int number_of_frames)
 ```
-Starts the display thread and opens the PLM debug window. Allocates internal storage for `number_of_frames` bitpacked frames (each frame holds 24 holograms).
+Starts the display thread and opens the PLM debug window. Allocates internal storage on CPU RAM for `number_of_frames` bitpacked frames (each frame holds 24 holograms).
 
 ```cpp
 unsigned int number_of_frames
-// Maximum number of bitpacked frames stored in plmctrl's memory.
+// Maximum number of bitpacked frames stored in plmctrl's memory (RAM).
 ```
 
 ---
@@ -34,8 +34,8 @@ void SetPLMWindowPos(int width, int height, int x0 = 0, int y0 = 0)
 ```
 Sets the PLM window's physical pixel size and the screen-space top-left corner where it should be placed. The mode (VIS / NIR) is auto-detected from `(width, height)`:
 
-* `1358 × 800` → VIS
-* `904 × 800` → NIR
+* `1358 × 800` → auto detects as VIS .67" PLM
+* `904 × 800` → auto detects as NIR alpha .67" PLM
 
 ```cpp
 int width    // Window width in pixels.
@@ -51,10 +51,11 @@ int y0       // Y coordinate of the window's top-left corner, in virtual desktop
 ```cpp
 void SetWindowed(bool windowed_mode)
 ```
-Switches between fullscreen-borderless on the target monitor and a regular movable window. Useful when debugging in another secondary monitor (not the PLM).
+Switches between fullscreen-borderless on the target monitor and a regular fullscreen window. Useful when debugging in another secondary monitor (not the PLM).
+The fullscreen-borderless mode was never tested in experiment. It's important that the UI framerate locks to the PLM's framerate (60Hz or 30Hz), and if any window intersects the PLM screen might make it lose this lock.
 
 ```cpp
-bool windowed_mode  // true = windowed, false = borderless fullscreen.
+bool windowed_mode  // true = fullscreen-borderless, false = regular fullscreen.
 ```
 
 ---
@@ -164,7 +165,7 @@ bool BitpackHologramsGPU(float* phase, unsigned char* frame,
                          int num_holograms,
                          bool same_phase)
 ```
-Compute-shader version of `BitpackHolograms`.
+GPU Compute-shader version of `BitpackHolograms`.
 
 ```cpp
 float*             phase          // Phase profile data (see same_phase below).
@@ -186,7 +187,7 @@ bool BitpackHologramsNIRGPU(float* phase, unsigned char* frame,
                             int num_holograms,
                             bool same_phase)
 ```
-Compute-shader version of `BitpackHologramsNIR`. Output is `4 × (3N+4) × (2M)` bytes. `same_phase` works as for the VIS variant.
+GPU Compute-shader version of `BitpackHologramsNIR`. Output is `4 × (3N+4) × (2M)` bytes. `same_phase` works as for the VIS variant.
 
 ---
 
@@ -215,7 +216,7 @@ unsigned long long offset      // Destination slot in plmctrl frame storage.
 
 ## Phase-map calibration
 
-The phase map controls how each quantized level drives the four (VIS) or six (NIR) sub-pixel electrodes of a superpixel. This is not really necessary with the default settings from the library. This was added before we knew the proper mapping, so we measured it and used the following functions to set it.
+The phase map controls how each quantized level drives the four (VIS) or six (NIR) sub-pixel electrodes of a superpixel. This is not really necessary with the default settings from the library. This was added before we knew the proper mapping, so we measured it and used the following functions to set it. If you still need to use, I've messed up and you can let me know at jd964@exeter.ac.uk.
 
 ### SetPhaseMap (VIS)
 ```cpp
@@ -241,11 +242,12 @@ int* new_phase_map  // 192 ints, row-major (level then cell).
 
 ---
 
-## Direct PLM comms (LightCrafter)
+## Direct PLM comms (LightCrafter bypass)
 
 These functions talk to the PLM's over USB. They are just a convenience to avoid using LightCrafter for configuring the PLM.
 
 > **Note:** these are only available in builds with `INCLUDE_LIGHTCRAFTER_WRAPPERS` defined.
+> You'll also need to bring the files `API.c, API.h, common.h, usb.c, usb.cpp, usb.h` from `C:\Texas Instruments-DLP\DLPC900REF-SW-5.1.0\DLPC900REF-SW-5.1.0\DLPC900REF-GUI\Source\HiresLib`. I used LightCrafter 5.1.0, so make sure you get them from the same 5.1.0 version.
 
 ### Open / Close
 ```cpp
@@ -285,7 +287,7 @@ Configure the data port / connection type.
 int SetVideoPatternMode()
 int GetVideoPatternMode()
 ```
-Switches the PLM into Video Pattern mode (required for 24×-bitpacked playback) and reads the current mode back.
+Switches the PLM into Video Pattern mode (required for continuous playback of frames) and reads the current mode back.
 
 ### GetConnectionType
 ```cpp
