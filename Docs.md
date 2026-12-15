@@ -7,7 +7,9 @@ The library supports two PLM types, auto-detected from the window dimensions you
 | Mode | Resolution (`N × M`) | Electrode layout (cols, rows) | Physical phase levels | Bitpacked frame |
 |------|----------------------|-----------|--------|-----------------|
 | VIS  | 1358 × 800           | 2 × 2     | 16     | `2N × 2M`       |
-| NIR alpha sample  | 904 × 800            | 3 × 2     | 32     | `(3N+4) × 2M`   |
+| NIR (alpha / gamma) | 904 × 800          | 3 × 2     | 32     | `(3N+4) × 2M`   |
+
+The NIR PLM comes in two variants, selected with `SetNIRVariant` (default: alpha). They differ only in the phase LUT: alpha uses separate LUTs for odd and even columns, gamma uses one shared LUT.
 
 Each bitpacked frame stores **24 holograms** by spreading their bits across the R, G and B channels (8 bits each). The alpha channel is set to 255.
 
@@ -28,6 +30,17 @@ unsigned int number_of_frames
 
 ---
 
+### StopUI / PauseUI / ResumeUI / ResetUI
+```cpp
+void StopUI()
+bool PauseUI()
+bool ResumeUI()
+void ResetUI()
+```
+`StopUI` stops the display thread and closes the window. `PauseUI` / `ResumeUI` pause and resume the UI. `ResetUI` restarts it (`StopUI` followed by `StartUI` with the same number of frames).
+
+---
+
 ### SetPLMWindowPos
 ```cpp
 void SetPLMWindowPos(int width, int height, int x0 = 0, int y0 = 0)
@@ -35,7 +48,7 @@ void SetPLMWindowPos(int width, int height, int x0 = 0, int y0 = 0)
 Sets the PLM window's physical pixel size and the screen-space top-left corner where it should be placed. The mode (VIS / NIR) is auto-detected from `(width, height)`:
 
 * `1358 × 800` → auto detects as VIS .67" PLM
-* `904 × 800` → auto detects as NIR alpha .67" PLM
+* `904 × 800` → auto detects as NIR .67" PLM (variant set with `SetNIRVariant`)
 
 ```cpp
 int width    // Window width in pixels.
@@ -57,6 +70,14 @@ The fullscreen-borderless mode was never tested in experiment. It's important th
 ```cpp
 bool windowed_mode  // true = fullscreen-borderless, false = regular fullscreen.
 ```
+
+---
+
+### ShowDebugPanel
+```cpp
+void ShowDebugPanel(bool show)
+```
+Shows or hides the debug panel in the UI (current frame, hologram and PLM status).
 
 ---
 
@@ -121,7 +142,7 @@ Each frame is `width × height` pixels, where `width / height` are the bitpacked
 
 ## Bitpacking
 
-The bitpack functions take a stack of phase profiles in `[0, 1)` (representing `[0, 2π)`) and pack them into a single RGBA frame. CPU and GPU variants exist for both VIS and NIR. The GPU variants run a DirectX 11 compute shader (`BitpackHologramsCS.hlsl` for VIS, `BitpackHologramsNIR_CS.hlsl` for NIR) and are typically much faster.
+The bitpack functions take a stack of phase profiles in `[0, 1)` (representing `[0, 2π)`) and pack them into a single RGBA frame. CPU and GPU variants exist for both VIS and NIR. The GPU variants run a DirectX 11 compute shader (compiled at runtime from source embedded in the library) and are typically much faster. Phase is quantized with the phase LUT of the active mode (see [Phase LUTs](#phase-luts)).
 
 ### BitpackHolograms (VIS, CPU)
 ```cpp
@@ -146,7 +167,7 @@ bool BitpackHologramsNIR(float* phase, unsigned char* frame,
                          unsigned long long N, unsigned long long M,
                          int num_holograms)
 ```
-Same as `BitpackHolograms` but produces the NIR `(3N+4) × 2M` output and uses the NIR per-column-parity LUT for quantization.
+Same as `BitpackHolograms` but produces the NIR `(3N+4) × 2M` output and uses the LUT of the active NIR variant for quantization.
 
 ```cpp
 float*             phase          // N × M × num_holograms floats.
@@ -210,6 +231,61 @@ Convenience wrappers — equivalent to calling `BitpackHologramsGPU` / `BitpackH
 ```cpp
 unsigned long long offset      // Destination slot in plmctrl frame storage.
 // All other parameters as for the corresponding BitpackHolograms*GPU.
+```
+
+---
+
+### UnpackHologramsGPU / UnpackHologramsNIRGPU
+```cpp
+bool UnpackHologramsGPU(unsigned char* frame, float* phase,
+                        unsigned long long N, unsigned long long M,
+                        int num_holograms)
+
+bool UnpackHologramsNIRGPU(unsigned char* frame, float* phase,
+                           unsigned long long N, unsigned long long M,
+                           int num_holograms)
+```
+Inverse of `BitpackHologramsGPU` / `BitpackHologramsNIRGPU`: recovers the quantized phase of each hologram from a bitpacked frame. VIS returns bin-centre phases (`(level + 0.5) / 16`); NIR returns the phase from the active variant's LUT.
+
+```cpp
+unsigned char*     frame          // Bitpacked RGBA frame, 4 × (2N) × (2M) bytes (VIS) or 4 × (3N+4) × (2M) bytes (NIR).
+float*             phase          // Output buffer, N × M × num_holograms floats.
+```
+
+---
+
+## PLM type and phase LUTs
+
+### GetPLMType
+```cpp
+int GetPLMType()
+```
+Returns `0` for VIS, `1` for NIR. Reflects the type inferred by `SetPLMWindowPos`, or the most recent `SetPhaseMap*` / `SetNIRVariant` / `Bitpack*` call.
+
+---
+
+### SetNIRVariant
+```cpp
+bool SetNIRVariant(int variant)
+```
+Selects the NIR PLM variant and switches the library to NIR mode. Returns `false` for an unknown variant.
+
+```cpp
+int variant  // 0 = NIR_ALPHA (odd/even column LUTs), 1 = NIR_GAMMA (one shared LUT).
+```
+
+---
+
+### Phase LUTs
+```cpp
+bool SetLookupTable(const float* lut, int length)
+bool GetLookupTable(float* out, int length)
+void ResetLookupTables()
+```
+Set or read the phase LUT of the active PLM type / variant, normalised to `[0, 1]`. Changes apply to holograms bitpacked afterwards. `ResetLookupTables` restores all LUTs to the built-in defaults. Return `false` if `length` doesn't match the active mode or (for `SetLookupTable`) a value is outside `[0, 1]`.
+
+```cpp
+int length  // 17 (VIS), 32 (NIR gamma) or 64 (NIR alpha: 32 odd-column values, then 32 even-column values).
 ```
 
 ---
