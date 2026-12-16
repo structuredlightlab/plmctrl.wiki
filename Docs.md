@@ -1,4 +1,4 @@
-# plmctrl C API for nir-dev branch!!
+# plmctrl C API
 
 Documentation for the **plmctrl** C++ shared library. Function prototypes are defined in [`plmctrl.h`](https://github.com/Windier/plmctrl/blob/main/plmctrl.h); implementations live in [`plmctrl.cpp`](https://github.com/Windier/plmctrl/blob/main/plmctrl.cpp). Wrappers in other languages call these functions with light error handling.
 
